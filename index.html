@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <!-- Apenas os ícones usados no catálogo (lista em ordem alfabética, exigida pelo Google Fonts) -->
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,add_shopping_cart,arrow_back,arrow_forward,bakery_dining,breakfast_dining,cake,calendar_today,chat,check_circle,close,credit_card,description,error,event_available,favorite,home,info,layers,local_atm,local_mall,local_shipping,location_on,mail,payments,person,play_circle,qr_code_2,redeem,remove,restaurant,search,search_off,shopping_bag,shopping_basket,storefront,tune,verified,verified_user,workspace_premium&display=block" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=account_circle,add,add_shopping_cart,arrow_back,arrow_forward,bakery_dining,breakfast_dining,cake,calendar_today,chat,check_circle,close,credit_card,description,error,event_available,favorite,home,info,layers,local_atm,local_mall,local_shipping,location_on,logout,mail,payments,person,play_circle,qr_code_2,receipt_long,redeem,remove,replay,restaurant,search,search_off,shopping_bag,shopping_basket,storefront,tune,verified,verified_user,workspace_premium&display=block" rel="stylesheet">
   <link rel="preload" as="image" href="assets/images/natal/capa-natal-480.webp" imagesrcset="assets/images/natal/capa-natal-480.webp 480w, assets/images/natal/capa-natal.webp 682w" imagesizes="(min-width: 1024px) 320px, 288px" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/catalogo.css">
   <script type="application/ld+json">
@@ -314,6 +314,12 @@
           </a>
         </div>
         
+        <!-- Área do Cliente -->
+        <button type="button" id="contaHeaderBtn" onclick="navigateTo('conta')" class="flex items-center gap-1.5 p-2.5 sm:px-3 text-on-surface hover:bg-primary-container/20 rounded-full transition active:scale-95" aria-label="Minha conta">
+          <span class="material-symbols-outlined text-[26px]">account_circle</span>
+          <span id="contaHeaderLabel" class="hidden sm:inline font-label-bold text-sm font-bold max-w-[9rem] truncate">Entrar</span>
+        </button>
+
         <!-- Cart Basket Icon Button -->
         <button onclick="toggleCheckoutView()" class="relative p-2.5 text-on-surface hover:bg-primary-container/20 rounded-full transition-transform active:scale-95 flex items-center justify-center">
           <span class="material-symbols-outlined text-[26px]">shopping_basket</span>
@@ -678,6 +684,7 @@
                 <span class="material-symbols-outlined text-primary text-[28px]" style="font-variation-settings: 'FILL' 1;">person</span>
                 <h3 class="font-headline-md text-xl font-bold">Identificação</h3>
               </div>
+              <div id="contaCheckoutBanner" class="hidden mb-4 rounded-xl border border-primary/30 bg-primary-container/10 p-3 text-sm flex items-center gap-3"></div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="flex flex-col gap-1.5">
                   <label for="public_nome" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">Nome Completo *</label>
@@ -896,6 +903,148 @@
           </div>
         </div>
 
+      </div>
+    </div>
+
+    <!-- VIEW 3: ÁREA DO CLIENTE (HIDDEN BY DEFAULT) -->
+    <div id="viewConta" class="hidden max-w-[960px] mx-auto px-4 md:px-margin-desktop py-8 w-full">
+      <button type="button" onclick="navigateTo('cart')" class="text-primary font-bold text-sm flex items-center gap-xs hover:underline mb-2">
+        <span class="material-symbols-outlined text-[18px]">arrow_back</span> Voltar para o Catálogo
+      </button>
+
+      <!-- Deslogado: entrar / criar conta -->
+      <div id="contaGuest" class="max-w-md mx-auto mt-4">
+        <h2 class="font-headline-xl text-3xl font-extrabold text-on-surface tracking-tight">Minha conta</h2>
+        <p class="text-sm text-on-surface-variant font-medium mt-1 mb-6">Salve seus dados e endereço uma vez e peça em poucos toques. Veja também seus pedidos anteriores.</p>
+        <div class="grid grid-cols-2 bg-surface-container rounded-xl p-1 mb-5" role="tablist">
+          <button type="button" id="contaTabLogin" role="tab" onclick="bemaviConta.setGuestMode('login')" class="py-2.5 rounded-lg text-sm font-bold transition">Entrar</button>
+          <button type="button" id="contaTabCadastro" role="tab" onclick="bemaviConta.setGuestMode('cadastro')" class="py-2.5 rounded-lg text-sm font-bold transition">Criar conta</button>
+        </div>
+        <form id="contaGuestForm" class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 shadow-sm space-y-4" novalidate>
+          <div id="contaCadastroFields" class="space-y-4">
+            <div class="flex flex-col gap-1.5">
+                  <label for="conta_cad_nome" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">Nome completo *</label>
+                  <input id="conta_cad_nome" type="text" autocomplete="name" placeholder="Seu nome completo" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                </div>
+            <div class="flex flex-col gap-1.5">
+                  <label for="conta_cad_email" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">E-mail (opcional, para comprovantes)</label>
+                  <input id="conta_cad_email" type="email" autocomplete="email" placeholder="seu-email@provedor.com" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                </div>
+          </div>
+          <div class="flex flex-col gap-1.5">
+                  <label for="conta_telefone" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">WhatsApp *</label>
+                  <input id="conta_telefone" type="tel" autocomplete="tel" inputmode="numeric" maxlength="16" placeholder="(27) 99999-9999" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                </div>
+          <div class="flex flex-col gap-1.5">
+                  <label for="conta_senha" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">Senha *</label>
+                  <input id="conta_senha" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                </div>
+          <p id="contaGuestError" class="text-sm font-semibold text-error" role="alert" hidden></p>
+          <button type="submit" id="contaGuestSubmit" class="w-full px-6 py-3 rounded-xl font-bold text-sm text-on-primary bg-primary hover:brightness-110 shadow-sm transition active:scale-[0.98] disabled:opacity-60">Entrar</button>
+          <p id="contaEsqueciSenha" class="text-xs text-on-surface-variant text-center">Esqueceu a senha? <a href="https://wa.me/5527992760190?text=Ol%C3%A1%2C%20Bemavi!%20Esqueci%20a%20senha%20da%20minha%20conta%20no%20site." target="_blank" rel="noopener" class="text-primary font-bold hover:underline">Fale com a gente no WhatsApp</a>.</p>
+        </form>
+      </div>
+
+      <!-- Logado -->
+      <div id="contaLogged" class="hidden mt-4">
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+          <div>
+            <h2 class="font-headline-xl text-3xl font-extrabold text-on-surface tracking-tight">Olá, <span id="contaNomeTitulo"></span>!</h2>
+            <p class="text-sm text-on-surface-variant font-medium mt-1">Seus dados ficam salvos e já vêm preenchidos no checkout.</p>
+          </div>
+          <button type="button" onclick="bemaviConta.logout()" class="text-sm font-bold text-on-surface-variant hover:text-primary flex items-center gap-1">
+            <span class="material-symbols-outlined text-[18px]">logout</span> Sair
+          </button>
+        </div>
+
+        <div class="flex gap-2 overflow-x-auto mb-5" role="tablist">
+          <button type="button" data-conta-tab="pedidos" onclick="bemaviConta.setTab('pedidos')" class="conta-tab px-4 py-2 rounded-full text-sm font-bold border border-outline-variant whitespace-nowrap transition">Meus pedidos</button>
+          <button type="button" data-conta-tab="dados" onclick="bemaviConta.setTab('dados')" class="conta-tab px-4 py-2 rounded-full text-sm font-bold border border-outline-variant whitespace-nowrap transition">Dados e endereço</button>
+          <button type="button" data-conta-tab="senha" onclick="bemaviConta.setTab('senha')" class="conta-tab px-4 py-2 rounded-full text-sm font-bold border border-outline-variant whitespace-nowrap transition">Senha</button>
+        </div>
+
+        <section id="contaTab_pedidos" class="conta-panel space-y-4">
+          <div id="contaPedidosList" class="space-y-4"></div>
+        </section>
+
+        <section id="contaTab_dados" class="conta-panel hidden">
+          <form id="contaPerfilForm" class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 shadow-sm space-y-6" novalidate>
+            <div>
+              <h3 class="font-headline-md text-lg font-bold mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-primary">person</span> Seus dados</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="flex flex-col gap-1.5">
+                  <label for="conta_nome" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">Nome completo *</label>
+                  <input id="conta_nome" type="text" autocomplete="name" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label for="conta_email" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">E-mail (comprovantes)</label>
+                  <input id="conta_email" type="email" autocomplete="email" placeholder="seu-email@provedor.com" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <span class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">WhatsApp</span>
+                  <p id="conta_telefone_view" class="p-3 text-body-md text-on-surface-variant bg-surface-container-low rounded-xl"></p>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="font-headline-md text-lg font-bold mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-primary">location_on</span> Endereço de entrega</h3>
+              <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
+                <div class="md:col-span-2"><div class="flex flex-col gap-1.5">
+                  <label for="conta_cep" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">CEP</label>
+                  <input id="conta_cep" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="29000-000" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                </div></div>
+                <div class="md:col-span-4 flex flex-col gap-1.5">
+                  <label for="conta_municipio" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">Município</label>
+                  <select id="conta_municipio" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                    <option value="">Selecione...</option>
+                    <option value="Vitória">Vitória</option>
+                    <option value="Vila Velha">Vila Velha</option>
+                    <option value="Serra">Serra</option>
+                  </select>
+                </div>
+                <div class="md:col-span-4"><div class="flex flex-col gap-1.5">
+                  <label for="conta_logradouro" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">Rua / Avenida</label>
+                  <input id="conta_logradouro" type="text" autocomplete="address-line1" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                </div></div>
+                <div class="md:col-span-2"><div class="flex flex-col gap-1.5">
+                  <label for="conta_numero" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">Número</label>
+                  <input id="conta_numero" type="text" placeholder="123" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                </div></div>
+                <div class="md:col-span-3"><div class="flex flex-col gap-1.5">
+                  <label for="conta_bairro" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">Bairro</label>
+                  <input id="conta_bairro" type="text"  class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                </div></div>
+                <div class="md:col-span-3"><div class="flex flex-col gap-1.5">
+                  <label for="conta_complemento" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">Complemento</label>
+                  <input id="conta_complemento" type="text" autocomplete="address-line2" placeholder="Apto, bloco..." class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                </div></div>
+                <div class="md:col-span-6"><div class="flex flex-col gap-1.5">
+                  <label for="conta_referencia" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">Ponto de referência</label>
+                  <input id="conta_referencia" type="text" placeholder="Ex.: portão verde, perto da padaria" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                </div></div>
+              </div>
+              <p class="text-xs text-on-surface-variant mt-3">Com CEP, rua, número e bairro preenchidos, o endereço também já vai preenchido na tela de pagamento da InfinitePay.</p>
+            </div>
+            <p id="contaPerfilMsg" class="text-sm font-semibold" role="status" hidden></p>
+            <button type="submit" id="contaPerfilSubmit" class="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm text-on-primary bg-primary hover:brightness-110 shadow-sm transition active:scale-[0.98] disabled:opacity-60">Salvar dados</button>
+          </form>
+        </section>
+
+        <section id="contaTab_senha" class="conta-panel hidden">
+          <form id="contaSenhaForm" class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 shadow-sm space-y-4 max-w-md" novalidate>
+            <input type="text" autocomplete="username" id="conta_senha_username" class="hidden" tabindex="-1" aria-hidden="true">
+            <div class="flex flex-col gap-1.5">
+                  <label for="conta_senha_atual" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">Senha atual</label>
+                  <input id="conta_senha_atual" type="password" autocomplete="current-password" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                </div>
+            <div class="flex flex-col gap-1.5">
+                  <label for="conta_senha_nova" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">Nova senha</label>
+                  <input id="conta_senha_nova" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                </div>
+            <p id="contaSenhaMsg" class="text-sm font-semibold" role="status" hidden></p>
+            <button type="submit" id="contaSenhaSubmit" class="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm text-on-primary bg-primary hover:brightness-110 shadow-sm transition active:scale-[0.98] disabled:opacity-60">Trocar senha</button>
+          </form>
+        </section>
       </div>
     </div>
 
@@ -1164,6 +1313,8 @@
   <!-- Scripts -->
   <!-- Checkout online integrado via InfinitePay (/api/infinitepay-checkout) -->
   <script src="./assets/js/catalogo-publico.js?v=20261203"></script>
+  <!-- Área do Cliente (/api/conta) -->
+  <script src="./assets/js/conta-cliente.js?v=20261203"></script>
   <!-- Vercel Web Analytics (sem cookies). Ative em Vercel > Project > Analytics. -->
   <script defer src="/_vercel/insights/script.js"></script>
 </body>

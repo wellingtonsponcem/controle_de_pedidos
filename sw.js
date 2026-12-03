@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bemavi-cache-v6';
+const CACHE_NAME = 'bemavi-cache-v7';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS_TO_CACHE = [
   './manifest.json',
   './assets/css/catalogo.css',
   './assets/js/catalogo-publico.js',
+  './assets/js/conta-cliente.js',
   './assets/css/styles.css',
   './assets/js/app.js',
   './assets/images/icons/icon-192.png'

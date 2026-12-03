@@ -712,11 +712,14 @@ async function createInfinitePayCheckout(metodoPagamento) {
     metodo_pagamento: metodoPagamento
   };
 
+  const headers = { 'Content-Type': 'application/json' };
+  // Logado na Área do Cliente: o pedido vai para o histórico e o link sai com os dados salvos.
+  const contaToken = window.bemaviConta?.getToken?.();
+  if (contaToken) headers.Authorization = `Bearer ${contaToken}`;
+
   const response = await fetch(`${API_BASE_URL}/api/infinitepay-checkout`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
+    headers,
     body: JSON.stringify(payload)
   });
 

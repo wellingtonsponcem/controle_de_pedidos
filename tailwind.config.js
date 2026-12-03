@@ -1,6 +1,6 @@
 /** Tailwind do catálogo público (index.html). Gere o CSS com: npm run build:css */
 module.exports = {
-  content: ['./index.html', './privacidade.html', './assets/js/catalogo-publico.js'],
+  content: ['./index.html', './privacidade.html', './assets/js/catalogo-publico.js', './assets/js/conta-cliente.js'],
 
   darkMode: "class",
   theme: {
