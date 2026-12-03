@@ -1604,28 +1604,6 @@ window.filterNatalSubcategory = function(subcat) {
   renderCatalog();
 };
 
-window.openNatalVideoModal = function() {
-  const modal = document.getElementById('natalVideoModal');
-  const video = document.getElementById('natalVideoPlayer');
-  if (modal) {
-    modal.removeAttribute('hidden');
-    modal.style.setProperty('display', 'flex', 'important');
-    document.body.style.overflow = 'hidden';
-    if (video) video.play().catch(() => {});
-  }
-};
-
-window.closeNatalVideoModal = function() {
-  const modal = document.getElementById('natalVideoModal');
-  const video = document.getElementById('natalVideoPlayer');
-  if (modal) {
-    modal.setAttribute('hidden', '');
-    modal.style.setProperty('display', 'none', 'important');
-    document.body.style.overflow = '';
-    if (video) video.pause();
-  }
-};
-
 window.openNatalRulesModal = function() {
   const modal = document.getElementById('natalRulesModal');
   if (modal) {
@@ -1911,7 +1889,6 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     window.closeProductOptionsModal();
     window.closeNatalRulesModal();
-    window.closeNatalVideoModal();
     if (typeof window.closePaymentModal === 'function') {
       window.closePaymentModal();
     }

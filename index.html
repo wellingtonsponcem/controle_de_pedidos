@@ -55,7 +55,6 @@
     #productOptionsModal[hidden],
     #paymentModal[hidden],
     #natalRulesModal[hidden],
-    #natalVideoModal[hidden],
     [hidden] {
       display: none !important;
     }
@@ -361,10 +360,6 @@
                 <span class="material-symbols-outlined text-[20px]">redeem</span>
                 Encomendar meu Natal
               </button>
-              <button type="button" onclick="openNatalVideoModal()" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold text-sm uppercase tracking-wider flex items-center gap-2 transition active:scale-95">
-                <span class="material-symbols-outlined text-[20px]">play_circle</span>
-                Ver vídeo
-              </button>
             </div>
 
             <ul class="flex flex-wrap justify-center lg:justify-start gap-x-5 gap-y-2 pt-2 text-xs text-amber-50/80 font-semibold">
@@ -528,10 +523,6 @@
 
                 <!-- Actions -->
                 <div class="flex flex-wrap gap-3 pt-2">
-                  <button type="button" onclick="openNatalVideoModal()" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-red-950 font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-lg hover:scale-105 active:scale-95 transition">
-                    <span class="material-symbols-outlined text-[20px]">play_circle</span>
-                    Assistir Vídeo dos Doces
-                  </button>
                   <button type="button" onclick="openNatalRulesModal()" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/30 font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition">
                     <span class="material-symbols-outlined text-[20px]">info</span>
                     Regras de Encomenda
@@ -988,34 +979,6 @@
         </button>
         <button type="button" class="modal-secondary-btn py-3 px-6 border border-outline-variant text-on-surface-variant rounded-xl font-bold hover:bg-surface-container transition active:scale-[0.98] text-sm text-center flex-1" onclick="closePaymentModal()">
           Voltar ao Catálogo
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Vídeo Especial de Natal -->
-  <div id="natalVideoModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" hidden style="display: none;">
-    <div class="fixed inset-0 bg-on-background/70 backdrop-blur-sm" onclick="closeNatalVideoModal()"></div>
-    <div class="relative bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden z-10" role="dialog" aria-modal="true">
-      <div class="flex items-center justify-between p-4 bg-surface-container border-b border-outline-variant">
-        <div class="flex items-center gap-2">
-          <span class="text-xl">🎄</span>
-          <h3 class="font-headline-md text-base font-bold text-on-surface">Bastidores & Sobremesas de Natal Bemavi</h3>
-        </div>
-        <button type="button" onclick="closeNatalVideoModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container-high hover:bg-surface text-on-surface text-xs font-bold transition border border-outline-variant cursor-pointer">
-          <span class="material-symbols-outlined text-[18px]">close</span> Fechar
-        </button>
-      </div>
-      <div class="aspect-video bg-black flex items-center justify-center">
-        <video id="natalVideoPlayer" controls preload="none" poster="assets/images/natal/capa-natal-480.webp" class="w-full h-full object-contain">
-          <source src="assets/images/natal/natal-video.mp4" type="video/mp4">
-          Seu navegador não suporta reprodução de vídeo.
-        </video>
-      </div>
-      <div class="p-4 bg-surface-container-low flex justify-between items-center text-xs text-on-surface-variant">
-        <span>Faça sua encomenda até 15/12 ou enquanto durar o estoque.</span>
-        <button onclick="closeNatalVideoModal(); filterCategory('Natal'); scrollToCatalog();" class="px-4 py-2 bg-primary text-on-primary font-bold rounded-xl text-xs hover:bg-primary-container">
-          Ver Sobremesas
         </button>
       </div>
     </div>
