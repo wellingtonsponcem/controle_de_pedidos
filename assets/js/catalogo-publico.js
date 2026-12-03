@@ -644,6 +644,15 @@ function setupPublicOrderForm() {
     }
 
     const pagamento = document.getElementById('public_pagamento').value;
+    if (isOnlinePayment(pagamento)) {
+      const emailField = document.getElementById('infinitepay_email');
+      if (!isValidEmail(emailField?.value)) {
+        showToast('Informe seu e-mail: a InfinitePay exige para o pagamento online.');
+        emailField?.focus();
+        return;
+      }
+    }
+
     const button = document.getElementById('submitOrderBtn') || form.querySelector('.submit-order');
     const originalButtonHtml = button ? button.innerHTML : '';
 
@@ -679,6 +688,10 @@ function setupPublicOrderForm() {
       }
     }
   });
+}
+
+function isValidEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
 }
 
 function isOnlinePayment(pagamento) {
@@ -1036,9 +1049,12 @@ function setupPaymentChange() {
   if (!selectPagamento) return;
 
   const update = () => {
+    const online = isOnlinePayment(selectPagamento.value);
     if (onlineFields) {
-      onlineFields.style.display = isOnlinePayment(selectPagamento.value) ? 'flex' : 'none';
+      onlineFields.style.display = online ? 'flex' : 'none';
     }
+    const emailField = document.getElementById('infinitepay_email');
+    if (emailField) emailField.required = online;
     renderCart();
   };
 

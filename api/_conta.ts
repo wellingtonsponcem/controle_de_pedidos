@@ -79,8 +79,9 @@ function sessao(conta: any) {
   return { token, expiresAt, conta: perfilPublico(conta) };
 }
 
+// E-mail é obrigatório: a InfinitePay exige no pagamento online.
 function emailValido(value: string | null) {
-  return !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  return Boolean(value) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value));
 }
 
 const pausa = () => new Promise((resolve) => setTimeout(resolve, 500));
@@ -95,7 +96,7 @@ async function cadastro(req: any, res: any) {
   if (!nome) return res.status(400).json({ error: 'Informe seu nome.' });
   if (!telefone) return res.status(400).json({ error: 'Informe um WhatsApp válido com DDD.' });
   if (erroSenha) return res.status(400).json({ error: erroSenha });
-  if (!emailValido(email)) return res.status(400).json({ error: 'E-mail inválido.' });
+  if (!emailValido(email)) return res.status(400).json({ error: 'Informe um e-mail válido (a InfinitePay exige no pagamento).' });
 
   const existe = await pool.query('SELECT 1 FROM contas_clientes WHERE telefone = $1', [telefone]);
   if (existe.rows.length > 0) {
@@ -161,7 +162,7 @@ async function atualizarPerfil(req: any, res: any, conta: any) {
   const body = req.body || {};
   const nome = limparTexto(body.nome, 150) || conta.nome;
   const email = limparTexto(body.email, 150);
-  if (!emailValido(email)) return res.status(400).json({ error: 'E-mail inválido.' });
+  if (!emailValido(email)) return res.status(400).json({ error: 'Informe um e-mail válido (a InfinitePay exige no pagamento).' });
 
   const cepInformado = limparTexto(body.cep, 20);
   const cep = normalizeCep(cepInformado);

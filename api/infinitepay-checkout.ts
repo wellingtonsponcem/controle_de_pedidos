@@ -66,6 +66,12 @@ async function createPublicPedido(
     !String(municipioEntrega || '').trim() && 'município'
   ].filter(Boolean);
 
+  // A InfinitePay exige e-mail do comprador; sem ele o cliente teria de digitar lá de novo.
+  const emailCheckout = String(cliente?.email || '').trim() || String(conta?.email || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailCheckout)) {
+    faltando.push('e-mail (a InfinitePay exige)');
+  }
+
   if (faltando.length > 0) {
     throw Object.assign(new Error(`Preencha: ${faltando.join(', ')}.`), { statusCode: 400 });
   }

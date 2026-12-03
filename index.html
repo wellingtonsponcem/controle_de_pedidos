@@ -818,10 +818,10 @@
                 </div>
               </div>
 
-              <!-- Optional receipt email for InfinitePay online checkout -->
+              <!-- E-mail obrigatório no pagamento online (a InfinitePay exige) -->
               <div id="online-payment-fields" style="display: none;" class="flex-col gap-3 bg-surface-container/30 border border-outline-variant p-5 rounded-xl mt-4">
                 <div class="flex flex-col gap-1.5">
-                  <label for="infinitepay_email" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">E-mail para comprovante (opcional)</label>
+                  <label for="infinitepay_email" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">E-mail * <span class="normal-case font-medium tracking-normal">(a InfinitePay exige para o pagamento online)</span></label>
                   <input id="infinitepay_email" type="email" autocomplete="email" placeholder="seu-email@provedor.com" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
                 </div>
                 <p class="text-xs text-on-surface-variant">Ao finalizar, você será redirecionado para o ambiente seguro da <strong>InfinitePay</strong> para concluir o pagamento.</p>
@@ -927,7 +927,7 @@
                   <input id="conta_cad_nome" type="text" autocomplete="name" placeholder="Seu nome completo" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
                 </div>
             <div class="flex flex-col gap-1.5">
-                  <label for="conta_cad_email" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">E-mail (opcional, para comprovantes)</label>
+                  <label for="conta_cad_email" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">E-mail *</label>
                   <input id="conta_cad_email" type="email" autocomplete="email" placeholder="seu-email@provedor.com" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
                 </div>
           </div>
@@ -977,7 +977,7 @@
                   <input id="conta_nome" type="text" autocomplete="name" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
                 </div>
                 <div class="flex flex-col gap-1.5">
-                  <label for="conta_email" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">E-mail (comprovantes)</label>
+                  <label for="conta_email" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">E-mail *</label>
                   <input id="conta_email" type="email" autocomplete="email" placeholder="seu-email@provedor.com" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
                 </div>
                 <div class="flex flex-col gap-1.5">

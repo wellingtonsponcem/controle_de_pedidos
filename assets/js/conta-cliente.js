@@ -206,6 +206,7 @@
         }
       : { acao: 'login', telefone, senha };
     if (isCadastro && !body.nome.trim()) return setMsg(errorEl, 'Informe seu nome.');
+    if (isCadastro && !isValidEmail(body.email)) return setMsg(errorEl, 'Informe um e-mail válido (a InfinitePay exige no pagamento).');
 
     setMsg(errorEl, '');
     setBusy(button, true, isCadastro ? 'Criando conta...' : 'Entrando...');
@@ -282,6 +283,7 @@
     const val = id => document.getElementById(id).value;
     const cep = onlyDigits(val('conta_cep'));
     if (cep && cep.length !== 8) return setMsg(msg, 'CEP inválido (use 8 números).');
+    if (!isValidEmail(val('conta_email'))) return setMsg(msg, 'Informe um e-mail válido (a InfinitePay exige no pagamento).');
 
     setBusy(button, true, 'Salvando...');
     setMsg(msg, '');
