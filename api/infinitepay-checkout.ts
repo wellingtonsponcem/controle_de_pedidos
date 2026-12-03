@@ -23,6 +23,8 @@ export {
   toPositiveQuantity
 };
 
+const MIN_INFINITEPAY_TOTAL_CENTS = 100;
+
 type CheckoutItem = {
   produto_id?: string;
   quantidade?: number;
@@ -93,6 +95,13 @@ async function createPublicPedido(
     }
 
     const pricing = calculateInfinitePayPricing(produtos, valorEntrega, metodoPagamento, municipioEntrega);
+    // A InfinitePay recusa links com total abaixo de R$ 1,00 ("Total price must be greater than 1").
+    if (pricing.totalCents < MIN_INFINITEPAY_TOTAL_CENTS) {
+      throw Object.assign(
+        new Error('O pagamento online exige pedido de no mínimo R$ 1,00 (já com o desconto Pix). Adicione mais itens ou finalize pelo WhatsApp.'),
+        { statusCode: 400 }
+      );
+    }
     const endereco = String(pedido.endereco || '').trim();
     const observacaoParts = [
       pedido.observacao ? String(pedido.observacao).trim() : null,
