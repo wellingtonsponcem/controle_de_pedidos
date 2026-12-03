@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bemavi-cache-v5';
+const CACHE_NAME = 'bemavi-cache-v6';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -55,26 +55,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Estratégia Stale-While-Revalidate para o restante dos ativos estáticos
+  // Network-first: sempre busca a versão nova do site; o cache só serve quando estiver offline.
+  // (Stale-while-revalidate deixava clientes presos em JS antigo, ex.: checkout do Mercado Pago.)
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
+
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        // Disparar busca na rede em background para atualizar o cache
-        const fetchPromise = fetch(event.request).then((networkResponse) => {
-          if (networkResponse.status === 200) {
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, networkResponse.clone());
-            });
-          }
-          return networkResponse;
-        }).catch(() => {
-          console.log('[Service Worker] Falha ao atualizar cache em background (Offline)');
-        });
-        
-        return cachedResponse;
-      }
-      
-      return fetch(event.request);
-    })
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse.status === 200) {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return networkResponse;
+      })
+      .catch(() => caches.match(event.request).then((cached) => cached || Response.error()))
   );
 });
