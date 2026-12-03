@@ -97,8 +97,11 @@ describe('Módulo InfinitePay Checkout - Validação Unitária e Baseada em Prop
       expect(pricing.valorTotal).toBe(105);
       expect(pricing.totalCents).toBe(10500);
 
+      // Itens vão com preço cheio; o desconto do Pix vai em options.discounts.pix
       const sumCents = pricing.infinitePayItems.reduce((acc, i) => acc + i.quantity * i.price, 0);
-      expect(sumCents).toBe(10500);
+      expect(sumCents).toBe(11000);
+      expect(pricing.fullTotalCents).toBe(11000);
+      expect(pricing.pixDiscountPercent).toBe(4.55);
       const freteItem = pricing.infinitePayItems.find(i => i.description.startsWith('Taxa de entrega'));
       expect(freteItem?.price).toBe(1000);
     });
@@ -118,7 +121,8 @@ describe('Módulo InfinitePay Checkout - Validação Unitária e Baseada em Prop
       expect(pricing.totalCents).toBe(3765);
 
       const sumCents = pricing.infinitePayItems.reduce((acc, i) => acc + i.quantity * i.price, 0);
-      expect(sumCents).toBe(3765);
+      expect(sumCents).toBe(3900);
+      expect(pricing.fullTotalCents).toBe(3900);
     });
 
     test('Propriedade (PIX): 5% de desconto aplica-se exclusivamente aos produtos, nunca ao frete, e soma dos itens InfinitePay bate exatamente em centavos', () => {
@@ -144,7 +148,17 @@ describe('Módulo InfinitePay Checkout - Validação Unitária e Baseada em Prop
               (acc, line) => acc + line.quantity * line.price,
               0
             );
-            expect(sumInfinitePayCents).toBe(pricing.totalCents);
+            // Itens sempre com preço cheio (o cartão não pode herdar o desconto do Pix)
+            expect(sumInfinitePayCents).toBe(pricing.fullTotalCents);
+
+            // O percentual enviado à InfinitePay reproduz o desconto só dos produtos (±1 centavo por 0,01%)
+            if (pricing.descontoCents > 0) {
+              expect(pricing.pixDiscountPercent).toBeGreaterThan(0);
+              expect(pricing.pixDiscountPercent).toBeLessThanOrEqual(5);
+              const descontoAplicado = pricing.fullTotalCents * pricing.pixDiscountPercent / 100;
+              expect(Math.abs(descontoAplicado - pricing.descontoCents)).toBeLessThanOrEqual(pricing.fullTotalCents * 0.00005 + 1);
+              if (frete === 0) expect(pricing.pixDiscountPercent).toBe(5);
+            }
 
             // Invariante: frete nunca recebe desconto
             const pricingSemFrete = calculateInfinitePayPricing(items, 0, 'PIX', 'Vitória');
@@ -175,10 +189,20 @@ describe('Módulo InfinitePay Checkout - Validação Unitária e Baseada em Prop
               0
             );
             expect(sumInfinitePayCents).toBe(pricing.totalCents);
+            expect(pricing.pixDiscountPercent).toBe(0);
           }
         ),
         { numRuns: 500 }
       );
+    });
+
+    test('Itens do link são idênticos no Pix e no cartão (preço cheio)', () => {
+      const items = [{ produto_id: 'p1', nome: 'Chocotone', preco_unitario: 100, quantidade: 1 }];
+      const pix = calculateInfinitePayPricing(items, 0, 'PIX', 'Serra');
+      const card = calculateInfinitePayPricing(items, 0, 'CARD', 'Serra');
+      expect(pix.infinitePayItems).toEqual(card.infinitePayItems);
+      expect(pix.valorTotal).toBe(95);
+      expect(pix.pixDiscountPercent).toBe(5);
     });
   });
 

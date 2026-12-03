@@ -31,6 +31,8 @@ export type InfinitePayPricingResult = {
   descontoCents: number;
   entregaCents: number;
   totalCents: number;
+  fullTotalCents: number;
+  pixDiscountPercent: number;
   infinitePayItems: InfinitePayLineItem[];
 };
 
@@ -106,54 +108,29 @@ export function calculateInfinitePayPricing(
   const descontoCents = Math.round(desconto * 100);
   const entregaCents = Math.round(entregaNormalizada * 100);
   const totalCents = produtosCents + entregaCents;
+  const fullTotalCents = Math.round(valorProdutos * 100) + entregaCents;
 
+  // O desconto da InfinitePay incide sobre o total do link (frete incluso). Para descontar
+  // só os produtos, convertemos o desconto em R$ num percentual equivalente do total.
+  let pixDiscountPercent = 0;
+  if (descontoCents > 0 && fullTotalCents > 0) {
+    pixDiscountPercent = entregaCents === 0
+      ? PIX_PRODUCT_DISCOUNT_RATE * 100
+      : Math.round((descontoCents / fullTotalCents) * 10000) / 100;
+  }
+
+  // Os itens vão SEMPRE com preço cheio. O desconto do Pix é aplicado pela própria
+  // InfinitePay via options.discounts.pix, que só vale quando o cliente paga no Pix.
+  // (Se os itens fossem com desconto, o cartão — sempre ligado no link — sairia com o preço do Pix.)
   const infinitePayItems: InfinitePayLineItem[] = [];
-
-  if (items.length > 0) {
-    if (metodoPagamento === 'PIX') {
-      const lineTargets = items.map(item => {
-        const lineBruto = arredondarMoeda(Number(item.preco_unitario) * item.quantidade);
-        return Math.round(arredondarMoeda(lineBruto * (1 - PIX_PRODUCT_DISCOUNT_RATE)) * 100);
-      });
-      const currentSum = lineTargets.reduce((acc, val) => acc + val, 0);
-      const diff = produtosCents - currentSum;
-      if (diff !== 0) {
-        let maxIdx = 0;
-        for (let i = 1; i < lineTargets.length; i += 1) {
-          if (lineTargets[i] > lineTargets[maxIdx]) maxIdx = i;
-        }
-        lineTargets[maxIdx] = Math.max(0, lineTargets[maxIdx] + diff);
-      }
-
-      items.forEach((item, idx) => {
-        const lineCents = lineTargets[idx];
-        if (lineCents <= 0) return;
-
-        if (item.quantidade > 0 && lineCents % item.quantidade === 0) {
-          infinitePayItems.push({
-            description: `${item.nome} (5% OFF Pix)`,
-            quantity: item.quantidade,
-            price: lineCents / item.quantidade
-          });
-        } else {
-          infinitePayItems.push({
-            description: `${item.quantidade}x ${item.nome} (5% OFF Pix)`,
-            quantity: 1,
-            price: lineCents
-          });
-        }
-      });
-    } else {
-      for (const item of items) {
-        const unitCents = Math.round(arredondarMoeda(Number(item.preco_unitario)) * 100);
-        if (unitCents <= 0 || item.quantidade <= 0) continue;
-        infinitePayItems.push({
-          description: item.nome,
-          quantity: item.quantidade,
-          price: unitCents
-        });
-      }
-    }
+  for (const item of items) {
+    const unitCents = Math.round(arredondarMoeda(Number(item.preco_unitario)) * 100);
+    if (unitCents <= 0 || item.quantidade <= 0) continue;
+    infinitePayItems.push({
+      description: item.nome,
+      quantity: item.quantidade,
+      price: unitCents
+    });
   }
 
   if (entregaCents > 0) {
@@ -174,6 +151,8 @@ export function calculateInfinitePayPricing(
     descontoCents,
     entregaCents,
     totalCents,
+    fullTotalCents,
+    pixDiscountPercent,
     infinitePayItems
   };
 }
@@ -241,7 +220,16 @@ export async function markPedidoAsPaid(pedidoId: string, paymentData: any) {
       [meio]
     );
     const taxa = taxaResult.rows.length > 0 ? Number(taxaResult.rows[0].porcentagem_taxa) : 0;
-    const valorTotal = Number(pedido.valor_total);
+    // Pedido criado com desconto Pix, mas pago no cartão: o desconto não vale
+    // (a InfinitePay cobrou o preço cheio), então o pedido volta ao valor cheio.
+    const perdeuDescontoPix = meio !== 'PIX' && Number(pedido.desconto) > 0;
+    const valorTotal = perdeuDescontoPix
+      ? arredondarMoeda(Number(pedido.valor_produtos) + Number(pedido.valor_entrega || 0))
+      : Number(pedido.valor_total);
+    const desconto = perdeuDescontoPix ? 0 : Number(pedido.desconto || 0);
+    const observacao = perdeuDescontoPix
+      ? String(pedido.observacao || '').split('\n').filter(l => !l.startsWith('Desconto Pix')).join('\n')
+      : pedido.observacao;
     const valorLiquido = calcularValorLiquido(valorTotal, taxa);
 
     const updateResult = await client.query(`
@@ -250,11 +238,14 @@ export async function markPedidoAsPaid(pedidoId: string, paymentData: any) {
           data_pagamento = NOW(),
           meio_pagamento = $1,
           valor_liquido = $2,
+          valor_total = $4,
+          desconto = $5,
+          observacao = $6,
           status = CASE WHEN status = 'Rascunho' THEN 'Pendente' ELSE status END,
           updated_at = NOW()
       WHERE id = $3
       RETURNING *
-    `, [meio, valorLiquido, pedidoId]);
+    `, [meio, valorLiquido, pedidoId, valorTotal, desconto, observacao]);
 
     await client.query('DELETE FROM transacoes_financeiras WHERE pedido_id = $1', [pedidoId]);
     await client.query(`

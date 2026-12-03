@@ -328,7 +328,11 @@ export default async function handler(req: any, res: any) {
         // A InfinitePay mantém o cartão sempre ligado; só o Pix pode ser ligado/desligado.
         // Enviar ["pix"] sozinho gera 422 "Invalid checkout link params".
         payment_methods_enabled: metodo === 'PIX' ? ['credit_card', 'pix'] : ['credit_card'],
-        single_payment: true
+        single_payment: true,
+        // Desconto só no Pix: se o cliente trocar para cartão no link, paga o preço cheio.
+        ...(metodo === 'PIX' && pedidoCriado.pricing.pixDiscountPercent > 0
+          ? { discounts: { pix: pedidoCriado.pricing.pixDiscountPercent } }
+          : {})
       }
     };
 
