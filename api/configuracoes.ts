@@ -1,11 +1,11 @@
 import pool, { withTransaction } from './_db';
 import { createAdminToken, isAdminAuthConfigured, requireAdmin, verifyAdminPassword } from './_auth';
 
-const SECRET_KEYS = [
-  'MERCADOPAGO_ACCESS_TOKEN',
-  'MERCADOPAGO_PUBLIC_KEY',
-  'MERCADOPAGO_WEBHOOK_SECRET',
-  'GROQ_API_KEY'
+const CONFIG_KEYS: Array<{ key: string; sensivel: boolean; defaultValue?: string }> = [
+  { key: 'INFINITEPAY_API_KEY', sensivel: true },
+  { key: 'INFINITEPAY_HANDLE', sensivel: false, defaultValue: 'bemavi' },
+  { key: 'INFINITEPAY_WEBHOOK_SECRET', sensivel: true },
+  { key: 'GROQ_API_KEY', sensivel: true }
 ];
 
 async function ensureConfigTables() {
@@ -82,9 +82,15 @@ export default async function handler(req: any, res: any) {
       return acc;
     }, {});
 
-    for (const key of SECRET_KEYS) {
-      if (!configuracoes[key]) {
-        configuracoes[key] = { configured: false, value: null, updated_at: null };
+    for (const cfg of CONFIG_KEYS) {
+      if (!configuracoes[cfg.key]) {
+        const envVal = process.env[cfg.key];
+        const fallback = envVal || cfg.defaultValue || null;
+        configuracoes[cfg.key] = {
+          configured: Boolean(envVal),
+          value: fallback ? (cfg.sensivel ? maskSecret(fallback) : fallback) : null,
+          updated_at: null
+        };
       }
     }
 
@@ -99,15 +105,17 @@ export default async function handler(req: any, res: any) {
 
     try {
       const result = await withTransaction(async (client) => {
-        for (const key of SECRET_KEYS) {
-          const value = typeof configuracoes[key] === 'string' ? configuracoes[key].trim() : '';
+        for (const cfg of CONFIG_KEYS) {
+          const rawValue = typeof configuracoes[cfg.key] === 'string' ? configuracoes[cfg.key].trim() : '';
+          if (!rawValue) continue;
+          const value = cfg.key === 'INFINITEPAY_HANDLE' ? rawValue.replace(/^\$+/, '') : rawValue;
           if (!value) continue;
 
           await client.query(`
             INSERT INTO configuracoes_sistema (chave, valor, sensivel, updated_at)
-            VALUES ($1, $2, TRUE, NOW())
-            ON CONFLICT (chave) DO UPDATE SET valor = EXCLUDED.valor, sensivel = TRUE, updated_at = NOW()
-          `, [key, value]);
+            VALUES ($1, $2, $3, NOW())
+            ON CONFLICT (chave) DO UPDATE SET valor = EXCLUDED.valor, sensivel = $3, updated_at = NOW()
+          `, [cfg.key, value, cfg.sensivel]);
         }
 
         if (usuario?.nome && usuario?.email) {

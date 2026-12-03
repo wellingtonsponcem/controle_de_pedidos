@@ -479,36 +479,36 @@ async function carregarConfiguracoesSistema() {
 function renderConfiguracoesSistema(configuracoes) {
   const badge = document.getElementById('configStatusBadge');
   const groqStatus = document.getElementById('configGroqStatus');
-  const mpAccessStatus = document.getElementById('configMpAccessStatus');
-  const mpPublicStatus = document.getElementById('configMpPublicStatus');
-  const mpWebhookStatus = document.getElementById('configMpWebhookStatus');
+  const ipApiKeyStatus = document.getElementById('configInfinitePayApiKeyStatus');
+  const ipHandleStatus = document.getElementById('configInfinitePayHandleStatus');
+  const ipWebhookStatus = document.getElementById('configInfinitePayWebhookStatus');
   const groqInput = document.getElementById('config_groq_api_key');
-  const mpAccessInput = document.getElementById('config_mp_access_token');
-  const mpPublicInput = document.getElementById('config_mp_public_key');
-  const mpWebhookInput = document.getElementById('config_mp_webhook_secret');
+  const ipApiKeyInput = document.getElementById('config_infinitepay_api_key');
+  const ipHandleInput = document.getElementById('config_infinitepay_handle');
+  const ipWebhookInput = document.getElementById('config_infinitepay_webhook_secret');
 
   const hasGroq = Boolean(configuracoes.GROQ_API_KEY?.configured);
-  const hasMpAccess = Boolean(configuracoes.MERCADOPAGO_ACCESS_TOKEN?.configured);
-  const hasMpPublic = Boolean(configuracoes.MERCADOPAGO_PUBLIC_KEY?.configured);
-  const hasMpWebhook = Boolean(configuracoes.MERCADOPAGO_WEBHOOK_SECRET?.configured);
+  const hasIpApiKey = Boolean(configuracoes.INFINITEPAY_API_KEY?.configured);
+  const hasIpHandle = Boolean(configuracoes.INFINITEPAY_HANDLE?.configured);
+  const hasIpWebhook = Boolean(configuracoes.INFINITEPAY_WEBHOOK_SECRET?.configured);
   const groqMask = configuracoes.GROQ_API_KEY?.value;
-  const mpAccessMask = configuracoes.MERCADOPAGO_ACCESS_TOKEN?.value;
-  const mpPublicMask = configuracoes.MERCADOPAGO_PUBLIC_KEY?.value;
-  const mpWebhookMask = configuracoes.MERCADOPAGO_WEBHOOK_SECRET?.value;
+  const ipApiKeyMask = configuracoes.INFINITEPAY_API_KEY?.value;
+  const ipHandleValue = configuracoes.INFINITEPAY_HANDLE?.value || 'bemavi';
+  const ipWebhookMask = configuracoes.INFINITEPAY_WEBHOOK_SECRET?.value;
 
   if (badge) {
-    badge.textContent = hasMpAccess ? 'Mercado Pago configurado' : 'Mercado Pago pendente';
-    badge.className = `badge-status ${hasMpAccess ? 'ativo' : 'inativo'}`;
+    badge.textContent = hasIpApiKey ? 'InfinitePay configurada' : 'InfinitePay pendente';
+    badge.className = `badge-status ${hasIpApiKey ? 'ativo' : 'inativo'}`;
   }
   if (groqStatus) groqStatus.textContent = hasGroq ? `Salva no banco: ${groqMask}` : 'Não configurada';
-  if (mpAccessStatus) mpAccessStatus.textContent = hasMpAccess ? `Salvo no banco: ${mpAccessMask}` : 'Não configurado';
-  if (mpPublicStatus) mpPublicStatus.textContent = hasMpPublic ? `Salva no banco: ${mpPublicMask}` : 'Não configurada';
-  if (mpWebhookStatus) mpWebhookStatus.textContent = hasMpWebhook ? `Salvo no banco: ${mpWebhookMask}` : 'Não configurado';
+  if (ipApiKeyStatus) ipApiKeyStatus.textContent = hasIpApiKey ? `Salva: ${ipApiKeyMask}` : 'Não configurada';
+  if (ipHandleStatus) ipHandleStatus.textContent = hasIpHandle ? `Salva no banco: $${ipHandleValue}` : `Padrão: $${ipHandleValue}`;
+  if (ipWebhookStatus) ipWebhookStatus.textContent = hasIpWebhook ? `Salvo: ${ipWebhookMask}` : 'Não configurado (opcional)';
 
   if (groqInput) groqInput.placeholder = hasGroq ? `Salva: ${groqMask}` : 'gsk_...';
-  if (mpAccessInput) mpAccessInput.placeholder = hasMpAccess ? `Salvo: ${mpAccessMask}` : 'APP_USR-...';
-  if (mpPublicInput) mpPublicInput.placeholder = hasMpPublic ? `Salva: ${mpPublicMask}` : 'APP_USR-...';
-  if (mpWebhookInput) mpWebhookInput.placeholder = hasMpWebhook ? `Salvo: ${mpWebhookMask}` : 'bemavi_mercadopago_webhook_...';
+  if (ipApiKeyInput) ipApiKeyInput.placeholder = hasIpApiKey ? `Salva: ${ipApiKeyMask}` : 'inchk_...';
+  if (ipHandleInput) ipHandleInput.placeholder = ipHandleValue;
+  if (ipWebhookInput) ipWebhookInput.placeholder = hasIpWebhook ? `Salvo: ${ipWebhookMask}` : 'bemavi_infinitepay_webhook_...';
 }
 
 function renderUsuariosSistema(usuarios) {
@@ -532,15 +532,15 @@ function renderUsuariosSistema(usuarios) {
 
 window.salvarConfiguracoesSistema = async function() {
   const groqInput = document.getElementById('config_groq_api_key');
-  const mpAccessInput = document.getElementById('config_mp_access_token');
-  const mpPublicInput = document.getElementById('config_mp_public_key');
-  const mpWebhookInput = document.getElementById('config_mp_webhook_secret');
+  const ipApiKeyInput = document.getElementById('config_infinitepay_api_key');
+  const ipHandleInput = document.getElementById('config_infinitepay_handle');
+  const ipWebhookInput = document.getElementById('config_infinitepay_webhook_secret');
 
   const configuracoes = {
     GROQ_API_KEY: groqInput?.value.trim() || '',
-    MERCADOPAGO_ACCESS_TOKEN: mpAccessInput?.value.trim() || '',
-    MERCADOPAGO_PUBLIC_KEY: mpPublicInput?.value.trim() || '',
-    MERCADOPAGO_WEBHOOK_SECRET: mpWebhookInput?.value.trim() || ''
+    INFINITEPAY_API_KEY: ipApiKeyInput?.value.trim() || '',
+    INFINITEPAY_HANDLE: ipHandleInput?.value.trim().replace(/^\$+/, '') || '',
+    INFINITEPAY_WEBHOOK_SECRET: ipWebhookInput?.value.trim() || ''
   };
 
   if (!Object.values(configuracoes).some(Boolean)) {
@@ -559,9 +559,9 @@ window.salvarConfiguracoesSistema = async function() {
     if (!response.ok) throw new Error(data.error || 'Erro ao salvar configurações.');
 
     if (groqInput) groqInput.value = '';
-    if (mpAccessInput) mpAccessInput.value = '';
-    if (mpPublicInput) mpPublicInput.value = '';
-    if (mpWebhookInput) mpWebhookInput.value = '';
+    if (ipApiKeyInput) ipApiKeyInput.value = '';
+    if (ipHandleInput) ipHandleInput.value = '';
+    if (ipWebhookInput) ipWebhookInput.value = '';
 
     showToast('Configurações salvas no banco de dados.', 'success');
     await carregarConfiguracoesSistema();

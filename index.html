@@ -793,8 +793,8 @@
                   <div class="flex items-center gap-3">
                     <span class="material-symbols-outlined text-on-surface-variant text-2xl">qr_code_2</span>
                     <div>
-                      <p class="font-label-bold text-sm font-bold">Pix Online (⚡ Desconto/Aprovação na Hora)</p>
-                      <p class="text-xs text-on-surface-variant mt-0.5">Código copia-e-cola e QR code gerados no final</p>
+                      <p class="font-label-bold text-sm font-bold">Pix Online <span class="text-emerald-700 font-extrabold">(5% OFF nos produtos)</span></p>
+                      <p class="text-xs text-on-surface-variant mt-0.5">Desconto de 5% aplicado apenas nos produtos (não no frete), via InfinitePay</p>
                     </div>
                   </div>
                 </div>
@@ -805,28 +805,19 @@
                     <span class="material-symbols-outlined text-on-surface-variant text-2xl">credit_card</span>
                     <div>
                       <p class="font-label-bold text-sm font-bold">Cartão de Crédito Online</p>
-                      <p class="text-xs text-on-surface-variant mt-0.5">Pago de forma segura na finalização</p>
+                      <p class="text-xs text-on-surface-variant mt-0.5">Parcelamento seguro no checkout da InfinitePay</p>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <!-- Transparent Checkout Documents and Emails -->
-              <div id="mp-transparent-fields" style="display: none;" class="flex-col gap-4 bg-surface-container/30 border border-outline-variant p-5 rounded-xl mt-4">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div class="flex flex-col gap-1.5">
-                    <label for="form-checkout__identificationType" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">Tipo Doc. *</label>
-                    <select id="form-checkout__identificationType" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition"></select>
-                  </div>
-                  <div class="sm:col-span-2 flex flex-col gap-1.5">
-                    <label for="form-checkout__identificationNumber" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">CPF / CNPJ *</label>
-                    <input id="form-checkout__identificationNumber" type="text" placeholder="Apenas números" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
-                  </div>
-                </div>
+              <!-- Optional receipt email for InfinitePay online checkout -->
+              <div id="online-payment-fields" style="display: none;" class="flex-col gap-3 bg-surface-container/30 border border-outline-variant p-5 rounded-xl mt-4">
                 <div class="flex flex-col gap-1.5">
-                  <label for="form-checkout__email" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">E-mail para Recibo *</label>
-                  <input id="form-checkout__email" type="email" placeholder="seu-email@provedor.com" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                  <label for="infinitepay_email" class="font-label-bold text-xs font-bold text-on-surface-variant uppercase tracking-wider">E-mail para comprovante (opcional)</label>
+                  <input id="infinitepay_email" type="email" autocomplete="email" placeholder="seu-email@provedor.com" class="w-full bg-surface border-outline-variant rounded-xl p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
                 </div>
+                <p class="text-xs text-on-surface-variant">Ao finalizar, você será redirecionado para o ambiente seguro da <strong>InfinitePay</strong> para concluir o pagamento.</p>
               </div>
             </section>
 
@@ -842,7 +833,7 @@
               </div>
             </section>
 
-            <!-- Hidden Abacate Checkout Container -->
+            <!-- Order Summary Breakdown -->
           </form>
         </div>
 
@@ -862,8 +853,12 @@
             <!-- Price Breakdown -->
             <div class="p-5 bg-surface-container-low space-y-3 border-t border-outline-variant">
               <div class="flex justify-between text-sm text-on-surface-variant font-medium">
-                <span>Pães</span>
+                <span>Pães e Produtos</span>
                 <span id="cartProductsTotal">R$ 0,00</span>
+              </div>
+              <div id="cartPixDiscountRow" class="flex justify-between text-sm font-semibold text-emerald-700" hidden>
+                <span>Desconto Pix (5% produtos)</span>
+                <span id="cartPixDiscountTotal">- R$ 0,00</span>
               </div>
               <div class="flex justify-between text-sm text-on-surface-variant font-medium">
                 <span>Taxa de Entrega</span>
@@ -960,7 +955,7 @@
     </div>
   </footer>
 
-  <!-- Mercado Pago Transparent Payment Modal -->
+  <!-- InfinitePay Payment Modal -->
   <div id="paymentModal" class="payment-modal fixed inset-0 z-50 flex items-center justify-center" hidden>
     <div class="payment-modal-overlay absolute inset-0 bg-on-background/60 backdrop-blur-sm" onclick="closePaymentModal()"></div>
     <div class="payment-modal-content relative bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-2xl p-6 md:p-8 max-w-lg w-full mx-4 z-10" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
@@ -1167,7 +1162,7 @@
   <div id="publicToast" class="public-toast fixed bottom-6 left-1/2 -translate-x-1/2 bg-on-background text-background font-semibold py-3 px-6 rounded-xl shadow-lg border border-outline-variant/20 transition opacity-0 pointer-events-none z-50 text-sm max-w-xs text-center" role="status" aria-live="polite"></div>
 
   <!-- Scripts -->
-  <!-- O SDK do Mercado Pago é carregado sob demanda no checkout (catalogo-publico.js) -->
+  <!-- Checkout online integrado via InfinitePay (/api/infinitepay-checkout) -->
   <script src="./assets/js/catalogo-publico.js"></script>
   <!-- Vercel Web Analytics (sem cookies). Ative em Vercel > Project > Analytics. -->
   <script defer src="/_vercel/insights/script.js"></script>
