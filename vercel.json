@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/conta",
+      "destination": "/api/configuracoes?rota=conta"
+    },
+    {
       "source": "/admin",
       "destination": "/admin.html"
     }

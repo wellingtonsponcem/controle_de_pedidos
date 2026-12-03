@@ -1,4 +1,5 @@
 import pool, { withTransaction } from './_db';
+import contaHandler from './_conta';
 import { createAdminToken, isAdminAuthConfigured, requireAdmin, verifyAdminPassword } from './_auth';
 
 const CONFIG_KEYS: Array<{ key: string; sensivel: boolean; defaultValue?: string }> = [
@@ -49,6 +50,9 @@ export async function getSystemConfigValue(chave: string) {
 }
 
 export default async function handler(req: any, res: any) {
+  // /api/conta (Área do Cliente) chega aqui pelo rewrite do vercel.json.
+  if (req.query?.rota === 'conta') return contaHandler(req, res);
+
   // Login do painel: POST /api/configuracoes { action: 'login', senha }
   if (req.method === 'POST' && req.body?.action === 'login') {
     if (!isAdminAuthConfigured()) {

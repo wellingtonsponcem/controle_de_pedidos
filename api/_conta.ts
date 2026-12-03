@@ -17,6 +17,8 @@ import {
 
 /**
  * Área do Cliente — /api/conta
+ * (Sem função própria por causa do limite de 12 funções da Vercel Hobby: o vercel.json reescreve
+ *  /api/conta → /api/configuracoes?rota=conta, que repassa para este handler.)
  *
  * POST { acao: 'cadastro', nome, telefone, senha, email? }  → cria a conta e já entra
  * POST { acao: 'login', telefone, senha }                   → entra
