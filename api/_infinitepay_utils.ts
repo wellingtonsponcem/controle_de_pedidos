@@ -1,6 +1,7 @@
 import { withTransaction } from './_db';
 import { arredondarMoeda, calcularValorLiquido } from './_financeiro_utils';
 import { getSystemConfigValue } from './configuracoes';
+import { avisarPagamentoConfirmado } from './_bot_bemavi';
 
 export const INFINITEPAY_CHECKOUT_BASE_URL = 'https://api.checkout.infinitepay.io';
 export const PIX_PRODUCT_DISCOUNT_RATE = 0.05;
@@ -201,7 +202,8 @@ export async function checkInfinitePayPayment(params: {
 }
 
 export async function markPedidoAsPaid(pedidoId: string, paymentData: any) {
-  return withTransaction(async (client) => {
+  let pagouAgora = false;
+  const resultado = await withTransaction(async (client) => {
     const pedidoResult = await client.query(`
       SELECT p.*, c.nome as cliente_nome
       FROM pedidos p
@@ -257,8 +259,14 @@ export async function markPedidoAsPaid(pedidoId: string, paymentData: any) {
       pedidoId
     ]);
 
+    pagouAgora = true;
     return updateResult.rows[0];
   });
+
+  // Aviso no Telegram só depois do COMMIT, e só na primeira confirmação
+  // (webhook e consulta do navegador podem chegar os dois).
+  if (pagouAgora) await avisarPagamentoConfirmado(pedidoId);
+  return resultado;
 }
 
 export async function markPedidoAsRefundedOrCanceled(

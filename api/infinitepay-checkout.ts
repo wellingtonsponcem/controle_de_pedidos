@@ -1,4 +1,5 @@
 import pool, { withTransaction } from './_db';
+import { avisarPedidoNovo } from './_bot_bemavi';
 import {
   calculateInfinitePayPricing,
   checkInfinitePayPayment,
@@ -14,6 +15,8 @@ import {
   PricedItemInput,
   toPositiveQuantity
 } from './_infinitepay_utils';
+import { getContaFromRequest } from './_cliente_auth';
+import { buildInfinitePayAddress, isMesmoEndereco } from './_conta_utils';
 
 export {
   calculateInfinitePayPricing,
@@ -49,7 +52,8 @@ function resolveBaseUrl(req: any): string {
 async function createPublicPedido(
   payload: any,
   normalizedItems: Array<{ produto_id: string; quantidade: number }>,
-  metodoPagamento: InfinitePayMethod
+  metodoPagamento: InfinitePayMethod,
+  conta: any | null = null
 ): Promise<CreatedPedidoResult> {
   const { cliente, pedido } = payload;
   const entrega = pedido?.entrega === 'Retirada' ? 'Retirada' : 'Entrega';
@@ -114,7 +118,7 @@ async function createPublicPedido(
       entrega === 'Entrega' ? `Endereço informado: ${endereco}` : null
     ].filter(Boolean);
 
-    const emailInformado = String(cliente.email || '').trim();
+    const emailInformado = String(cliente.email || '').trim() || String(conta?.email || '').trim();
     const clienteEmail = emailInformado.includes('@') ? emailInformado : emailFromPhone(cliente.telefone);
 
     const clienteCheck = await client.query(
@@ -175,6 +179,10 @@ async function createPublicPedido(
     ]);
 
     const pedidoCriado = insertPedidoRes.rows[0];
+    if (conta?.id) {
+      // Pedido feito logado na Área do Cliente: aparece no histórico da conta.
+      await client.query('UPDATE pedidos SET conta_id = $1 WHERE id = $2', [conta.id, pedidoCriado.id]);
+    }
     for (const item of produtos) {
       await client.query(
         'INSERT INTO itens_pedido (pedido_id, produto_id, quantidade, preco_unitario) VALUES ($1, $2, $3, $4)',
@@ -299,8 +307,14 @@ export default async function handler(req: any, res: any) {
 
   let pedidoCriado: CreatedPedidoResult | null = null;
 
+  // Login é opcional: sem token (ou token inválido) o checkout segue como visitante.
+  const conta = await getContaFromRequest(req).catch((err) => {
+    console.warn('Não foi possível ler a sessão do cliente no checkout:', err);
+    return null;
+  });
+
   try {
-    pedidoCriado = await createPublicPedido(req.body, normalizedItems, metodo);
+    pedidoCriado = await createPublicPedido(req.body, normalizedItems, metodo, conta);
 
     const baseUrl = resolveBaseUrl(req);
     const redirectUrl = `${baseUrl}/`;
@@ -317,7 +331,14 @@ export default async function handler(req: any, res: any) {
       customer.phone_number = phoneE164;
     }
 
-    const infinitePayPayload = {
+    // Endereço salvo na conta vai pré-preenchido na tela da InfinitePay
+    // (só se o cliente manteve no checkout o mesmo endereço salvo).
+    const pedidoBody = req.body?.pedido || {};
+    const address = conta && pedidoBody.entrega !== 'Retirada' && isMesmoEndereco(pedidoBody.endereco, conta)
+      ? buildInfinitePayAddress(conta, String(pedidoBody.municipio_entrega || ''))
+      : undefined;
+
+    const infinitePayPayload: Record<string, any> = {
       handle,
       order_nsu: pedidoCriado.id,
       redirect_url: redirectUrl,
@@ -336,16 +357,28 @@ export default async function handler(req: any, res: any) {
       }
     };
 
-    const linkResponse = await fetch(`${INFINITEPAY_CHECKOUT_BASE_URL}/links`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Api-Key': apiKey
-      },
-      body: JSON.stringify(infinitePayPayload)
-    });
+    if (address) infinitePayPayload.address = address;
 
-    const linkData = await linkResponse.json().catch(() => null);
+    const createLink = async (payload: Record<string, any>) => {
+      const response = await fetch(`${INFINITEPAY_CHECKOUT_BASE_URL}/links`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Api-Key': apiKey
+        },
+        body: JSON.stringify(payload)
+      });
+      return { response, data: await response.json().catch(() => null) };
+    };
+
+    let { response: linkResponse, data: linkData } = await createLink(infinitePayPayload);
+    if ((!linkResponse.ok || !linkData?.url) && address) {
+      // Endereço pré-preenchido é só conveniência: se a InfinitePay recusar, tenta sem ele.
+      console.warn('InfinitePay recusou o link com endereço; tentando sem endereço:', linkResponse.status, JSON.stringify(linkData));
+      const { address: _omit, ...semEndereco } = infinitePayPayload;
+      ({ response: linkResponse, data: linkData } = await createLink(semEndereco));
+    }
+
     if (!linkResponse.ok || !linkData?.url) {
       console.error('InfinitePay /links recusou o payload:', linkResponse.status, JSON.stringify(linkData));
       await deleteUnpaidPedido(pedidoCriado.id);
@@ -354,6 +387,8 @@ export default async function handler(req: any, res: any) {
         details: linkData?.details || null
       });
     }
+
+    await avisarPedidoNovo(pedidoCriado.id);
 
     return res.status(201).json({
       pedido_id: pedidoCriado.id,

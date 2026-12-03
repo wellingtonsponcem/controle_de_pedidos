@@ -79,5 +79,16 @@
         }
       ]
     }
+  ],
+  "functions": {
+    "api/telegram.ts": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/telegram?acao=bom-dia",
+      "schedule": "0 10 * * *"
+    }
   ]
 }
