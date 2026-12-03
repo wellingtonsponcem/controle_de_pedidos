@@ -1,6 +1,10 @@
 import { Pool } from 'pg';
 
-const connectionString = process.env.DATABASE_URL || 'postgresql://neondb_owner:npg_j2gQ6lKNWEBZ@ep-raspy-art-acbeu77v-pooler.sa-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require';
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  console.error('Defina DATABASE_URL antes de rodar este script.');
+  process.exit(1);
+}
 
 async function main() {
   const pool = new Pool({

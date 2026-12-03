@@ -1,6 +1,10 @@
 import { Pool, PoolClient } from 'pg';
 
-const connectionString = process.env.DATABASE_URL || 'postgresql://neondb_owner:npg_j2gQ6lKNWEBZ@ep-raspy-art-acbeu77v-pooler.sa-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require';
+// A URL do banco vem só do ambiente (Vercel → Settings → Environment Variables; local: .env.local).
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  console.error('DATABASE_URL não configurada: as consultas ao banco vão falhar.');
+}
 
 // O Pool gerencia o reaproveitamento de conexões entre chamadas serverless na Vercel Hobby
 const pool = new Pool({
