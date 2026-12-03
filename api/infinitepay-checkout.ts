@@ -316,7 +316,9 @@ export default async function handler(req: any, res: any) {
       items: pedidoCriado.pricing.infinitePayItems,
       customer,
       options: {
-        payment_methods_enabled: [metodo === 'PIX' ? 'pix' : 'credit_card'],
+        // A InfinitePay mantém o cartão sempre ligado; só o Pix pode ser ligado/desligado.
+        // Enviar ["pix"] sozinho gera 422 "Invalid checkout link params".
+        payment_methods_enabled: metodo === 'PIX' ? ['credit_card', 'pix'] : ['credit_card'],
         single_payment: true
       }
     };
@@ -332,6 +334,7 @@ export default async function handler(req: any, res: any) {
 
     const linkData = await linkResponse.json().catch(() => null);
     if (!linkResponse.ok || !linkData?.url) {
+      console.error('InfinitePay /links recusou o payload:', linkResponse.status, JSON.stringify(linkData));
       await deleteUnpaidPedido(pedidoCriado.id);
       return res.status(linkResponse.status >= 400 ? linkResponse.status : 502).json({
         error: linkData?.message || linkData?.error || 'Não foi possível gerar o link de pagamento na InfinitePay.',
